@@ -1,6 +1,6 @@
 # GRBRK AI Brain: how to use it with Cursor
 
-Two vaults hold what you know: Personal and Enterprise, each its own Obsidian vault and its own Cursor window. The skills hold how the work gets done: design, bake-offs, engineering, judgment and writing. This guide covers getting both running in Cursor and using them every day.
+Two vaults hold what you know: Personal and Enterprise, each its own Obsidian vault and its own Cursor window. The skills hold how the work gets done: design, bake-offs, engineering, judgment and writing. This guide covers getting both running in Cursor and using them every day. For every terminal command, step by step with sample output, see [docs/howto](docs/howto/README.md).
 
 ## 1. Get the repository
 

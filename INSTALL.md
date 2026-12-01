@@ -65,7 +65,7 @@ Nothing is deleted. Old environments that no longer work are renamed, not remove
 
 1. In Obsidian, choose **Open folder as vault** twice: `~/Brain/Personal` and `~/Brain/Enterprise`.
 2. In Cursor, open each of those folders as its own window (never the parent `~/Brain` folder), then restart Cursor.
-3. Follow [HOWTO-CURSOR.md](HOWTO-CURSOR.md) to check the MCP servers and start using the Brain and the skills.
+3. Follow [the step-by-step how-to](docs/howto/README.md) and [HOWTO-CURSOR.md](HOWTO-CURSOR.md) to start using the Brain and the skills.
 
 Azure DevOps stays manual: nothing is connected or pushed automatically. Keep vault data out of this public repository.
 

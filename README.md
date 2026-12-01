@@ -1,5 +1,7 @@
 # GRBRK AI Brain
 
+**New here? Start with the [step-by-step how-to](docs/howto/README.md):** setup, getting notes into the Personal and Enterprise brains, promoting a note, pushing it to Azure DevOps, and using each brain to the fullest, with real commands and sample output.
+
 Use Obsidian to edit local Markdown, Cursor to work with one vault at a time, and Azure DevOps to review individual portable notes for enterprise use. This repository contains the application and generic templates.
 
 ## Install
@@ -49,6 +51,7 @@ Create a standalone, sanitized Markdown note with classification: portable in it
 
 The last command previews the Azure DevOps destination without signing in. With --execute it shows the full content and destination, asks for a second terminal approval, and submits one file as a draft PR in a verified private project. Review and merge the PR through your organization's Azure DevOps policies.
 
+- [Step-by-step how-to](docs/howto/README.md)
 - [Skills: the AI build flow](docs/skills.md)
 - [Architecture and data model](docs/architecture.md)
 - [Azure DevOps setup and recovery](docs/azure-devops.md)
