@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: '3.11'
+          - os: macos-latest
+            python: '3.14'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          enable-cache: false
+      - run: uv sync --locked --no-editable --python "${{ matrix.python }}" --extra mcp
+      - run: uv run --locked --no-editable --extra mcp python3 -m unittest discover -s tests -v
+      - run: uv run --locked --no-editable ruff check && uv run --locked --no-editable ruff format --check
+      - run: uv build
+      - run: bash -n install-hybrid-brain.sh && bash -n scripts/bootstrap-macos.sh
+      - run: ./scripts/bootstrap-macos.sh --home "$RUNNER_TEMP/brain-smoke" --dry-run

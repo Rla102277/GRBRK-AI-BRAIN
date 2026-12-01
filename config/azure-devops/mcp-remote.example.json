@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "ado": {
+      "type": "http",
+      "url": "https://mcp.dev.azure.com",
+      "auth": {"CLIENT_ID": "${env:ADO_MCP_CLIENT_ID}"},
+      "headers": {"X-MCP-Toolsets": "repos,wit,wiki", "X-MCP-Readonly": "true"}
+    }
+  }
+}

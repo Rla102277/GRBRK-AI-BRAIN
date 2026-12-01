@@ -1,0 +1,10 @@
+.obsidian/workspace*
+.obsidian/plugins/
+.cursor/mcp.json
+.env
+.env.*
+*.sqlite*
+*.jsonl
+*.pem
+*.key
+.DS_Store

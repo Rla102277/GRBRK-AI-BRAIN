@@ -1,0 +1,46 @@
+# Add this as an Azure Repos target-branch build validation policy.
+trigger: none
+pr: none
+pool:
+  vmImage: ubuntu-latest
+steps:
+  - checkout: self
+    fetchDepth: 2
+    persistCredentials: false
+  - bash: |
+      set -euo pipefail
+      python3 - <<'PY'
+      import hashlib
+      import os
+      import re
+      import subprocess
+
+      source = os.environ.get("SYSTEM_PULLREQUEST_SOURCEBRANCH", "")
+      if not source.startswith("refs/heads/brain/"):
+          print("Brain promotion check applies to refs/heads/brain branches.")
+          raise SystemExit(0)
+
+      match = re.fullmatch(r"refs/heads/brain/[0-9a-f]{16}/([0-9a-f]{64})", source)
+      if not match or os.environ.get("BUILD_REASON") != "PullRequest":
+          raise SystemExit("Invalid Brain pull request context.")
+      digest = match[1]
+      path = f"01-Approved-Prompts/{digest}.md"
+
+      def git(*args):
+          return subprocess.check_output(["git", *args])
+
+      parents = git("show", "-s", "--format=%P", "HEAD").split()
+      if len(parents) != 2:
+          raise SystemExit("Expected the Azure Repos PR merge commit.")
+      changes = git("diff", "--name-status", "-z", "--no-renames", "HEAD^1", "HEAD", "--")
+      if changes != b"A\0" + path.encode() + b"\0":
+          raise SystemExit("A Brain promotion must add only the approved Markdown path.")
+      entry = git("ls-tree", "HEAD", "--", path)
+      if not entry.startswith(b"100644 blob "):
+          raise SystemExit("The promoted file must be plain, non-executable Markdown.")
+      data = git("show", f"HEAD:{path}")
+      if len(data) > 256 * 1024 or hashlib.sha256(data).hexdigest() != digest:
+          raise SystemExit("The promoted file differs from the approved digest.")
+      print("Brain promotion file and SHA-256 verified.")
+      PY
+    displayName: Verify Brain promotion path and digest
