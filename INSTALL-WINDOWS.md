@@ -1,9 +1,23 @@
-# Windows and Cursor installation
+# Install GRBRK AI Brain on Windows
 
-Clone the repository with Git, or download and extract its ZIP. Double-click Install-GRBRK.cmd or run .\Install-GRBRK.ps1 from PowerShell. If execution policy prevents scripts, ask your administrator rather than bypassing corporate controls. WinGet installs missing dependencies after approval. Restart the terminal if PATH changes are not visible.
+The same installer as macOS, `scripts\install.py`, behind a PowerShell launcher.
 
-With Git, Python 3.12 and other prerequisites already installed, run `py -3.12 bootstrap.py` (preview: add `--dry-run`). The shared bootstrap reuses the original installer Python payload and preserves existing tooling files. On macOS use `python3 bootstrap.py` or the existing .command launcher.
+## Option 1: launcher
 
-In Cursor open the repository and invoke /install-grbrk, or ask Agent to follow .cursor/commands/install-grbrk.md. Review terminal actions before approving them.
+Clone the repository (or download and extract its ZIP), then double-click `Install-GRBRK.cmd` or run `.\Install-GRBRK.ps1` in PowerShell. It asks before installing anything and uses WinGet only for what's missing: Git, Python 3.11+ (3.12 if none), Node.js LTS (for the skills), Obsidian and Cursor. It clones the repo to `%USERPROFILE%\Code\GRBRK-AI-BRAIN` (or `GRBRK_REPO`), or updates a clean checkout, then runs the installer. If execution policy blocks scripts, ask your administrator; don't bypass corporate controls.
 
-Open Personal and Enterprise separately in Obsidian and Cursor under your home Brain directory. Corporate ADO configuration is manual. No automatic upload. Windows execution and package availability have not been validated on a real Windows machine.
+## Option 2: you already have Git and Python
+
+```powershell
+py -3 scripts\install.py --dry-run
+py -3 scripts\install.py
+```
+
+All options in [INSTALL.md](INSTALL.md#options) work the same.
+
+## Differences on Windows
+
+- The Brain, vault migration, backups, verification and report work the same.
+- Skills: the two skills MCP servers are added to Cursor (and Claude Code if installed). Linking skill folders into every agent and writing the CLAUDE.md skill rules use bash, so they're skipped on Windows; the installer says so. Run them from WSL or Git Bash if you want them.
+
+Open `Brain\Personal` and `Brain\Enterprise` separately in Obsidian and in Cursor, then restart Cursor. Azure DevOps setup is manual. Windows has not been tested on a real Windows machine yet; report problems with the output of `py -3 scripts\install.py --dry-run`.

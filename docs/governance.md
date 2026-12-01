@@ -21,6 +21,13 @@ Reject blocks future copies and submissions for that digest. An existing local c
 
 ## Migrate from the original installer
 
-Run the new bootstrap against the same Brain home. Existing notes, generated scripts, vault settings and Cursor entries are preserved. Update an existing vault's .gitignore from the matching bundled template before using Git or adding its new runtime config. Review existing tracked files because ignore rules apply to untracked files. Compare existing AGENTS.md and Cursor commands with the current templates and merge any changes you want.
+Run `scripts/install.py` (or either launcher) against the same Brain home. It does the migration for you:
 
-Switch to .brain-venv/bin/brain. Use brain cursor Personal --replace-brain or brain cursor Enterprise --replace-brain if you want to replace the old Brain entry while retaining unrelated MCP entries. If the workspaces contain older ADO configuration, review it before enabling it. Re-stage from the reviewed source note. Legacy queue files and audit.jsonl can be retained as private history, and legacy approvals do not carry into the new database.
+- backs up the vaults and each `.cursor/mcp.json` first,
+- installs the packaged CLI in `.brain-venv`,
+- replaces the old `mcp_brain.py` Brain entry with the packaged server, read-only unless you choose capture, and keeps every other MCP entry,
+- verifies that no existing note changed.
+
+Use `--keep-legacy-mcp` to keep the old entries. The old `.venv`, `brain.py` and `mcp_brain.py` stay in place, unused.
+
+Still manual: update an existing vault's .gitignore from the matching bundled template before using Git or adding its new runtime config, and review existing tracked files because ignore rules apply to untracked files. Compare existing AGENTS.md and Cursor commands with the current templates and merge any changes you want. If the workspaces contain older ADO configuration, review it before enabling it. Re-stage from the reviewed source note. Legacy queue files and audit.jsonl can be retained as private history, and legacy approvals do not carry into the new database.

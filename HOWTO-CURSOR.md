@@ -1,143 +1,145 @@
-# GRBRK AI BRAIN — Cursor HOWTO
+# GRBRK AI Brain: how to use it with Cursor
 
-## 1. Install and open
+Two vaults hold what you know: Personal and Enterprise, each its own Obsidian vault and its own Cursor window. The skills hold how the work gets done: design, bake-offs, engineering, judgment and writing. This guide covers getting both running in Cursor and using them every day.
 
-Install Cursor from https://cursor.com/download if it is not already installed. Clone the public system repository in Cursor using the command palette (Cmd+Shift+P on macOS, Ctrl+Shift+P on Windows), Git: Clone, and enter:
+## 1. Get the repository
+
+Install Cursor from https://cursor.com/download if needed. In Cursor, open the command palette (Cmd+Shift+P on macOS, Ctrl+Shift+P on Windows), choose **Git: Clone**, enter the URL below and pick `~/Code` as the folder:
 
 ```text
 https://github.com/Rla102277/GRBRK-AI-BRAIN.git
 ```
 
-Choose a local folder, then open the cloned repository. Git must already be available for cloning; otherwise use the platform installer or download and extract the repository ZIP. Review installer source before execution.
+Open the cloned `GRBRK-AI-BRAIN` folder. Already have a checkout? Run `git pull --ff-only` in it first.
 
-## 2. Install through Cursor Agent
+## 2. Install
 
-Open Agent chat in the cloned repository. Type `/install-grbrk` and select the project command if offered. If it is not offered, paste:
+**Through Cursor Agent:** open Agent chat in the repository and type `/install-grbrk`. If the command isn't offered, paste:
 
 ```text
-Read .cursor/commands/install-grbrk.md, INSTALL.md and INSTALL-WINDOWS.md.
-Detect my OS and installed dependencies. Install GRBRK using the supported
-platform installer, with my approval for terminal actions. Preserve existing
-vaults and settings. Verify the Personal and Enterprise vaults and Brain MCP.
-Do not connect corporate Azure DevOps or transfer any knowledge automatically.
-Report failures and the exact next steps.
+Read .cursor/commands/install-grbrk.md and follow it.
 ```
 
-Approve the terminal actions after reviewing them. Interactive installation prompts may require you to use Cursor's integrated terminal directly.
+The agent shows you the plan first (`--dry-run`), asks whether Cursor may save notes in Personal and whether to install the skills, then runs the installer and reports every check. Review each terminal action before approving it.
 
-macOS terminal, from the cloned repository:
+**Or in the terminal**, from the repository:
 
 ```bash
-/bin/bash ./Install-GRBRK.command
+python3 scripts/install.py            # macOS / Linux
+py -3 scripts\install.py              # Windows
 ```
 
-Windows PowerShell terminal, from the cloned repository:
+If Git, Python or Node is missing, use `Install-GRBRK.command` (macOS) or `Install-GRBRK.ps1` (Windows) in a real terminal instead; they ask before installing anything. Full details and options: [INSTALL.md](INSTALL.md), [INSTALL-WINDOWS.md](INSTALL-WINDOWS.md).
 
-```powershell
-.\Install-GRBRK.ps1
-```
-
-Do not bypass corporate execution policies. If prerequisites are already installed, use `python3 bootstrap.py` on macOS or `py -3.12 bootstrap.py` on Windows. Append `--dry-run` for a preview.
+The installer backs up your vaults first, never overwrites notes, migrates settings from the original installer, and writes `~/Brain/INSTALL-REPORT.md`. Run it again any time; it only changes what's needed.
 
 ## 3. Open your brains
 
-Open each as a separate Cursor window using File > Open Folder.
+Open each vault as a **separate** Cursor window (File > Open Folder), and the same two folders as separate vaults in Obsidian (**Open folder as vault**). Never open the parent `Brain` folder as one workspace.
 
 | Vault | macOS | Windows |
-|---|---|---|
-| Personal | ~/Brain/Personal | %USERPROFILE%\Brain\Personal |
-| Enterprise | ~/Brain/Enterprise | %USERPROFILE%\Brain\Enterprise |
+| --- | --- | --- |
+| Personal | `~/Brain/Personal` | `%USERPROFILE%\Brain\Personal` |
+| Enterprise | `~/Brain/Enterprise` | `%USERPROFILE%\Brain\Enterprise` |
 
-The default root can be changed with BRAIN_HOME. Do not open the parent Brain folder as a single workspace. Open the same two folders separately as vaults in Obsidian. Use Enterprise only on an approved corporate device with approved AI services. Local file storage does not guarantee local inference.
+Restart Cursor after installing. Use Enterprise only on an approved device with approved AI services. Local files don't mean local inference: Cursor can send note content to a model.
 
-## 4. Verify MCP
+## 4. Check the MCP servers
 
-Open Cursor Settings and locate MCP/Tools & Integrations (names may differ by version). Check that the brain server for the current workspace is enabled. Inspect .cursor/mcp.json if missing. Restart Cursor after setup. The server should expose recall and capture tools in the initial implementation. More commands are prompt workflows, not necessarily actual MCP tools.
+Open Cursor Settings > MCP (the name varies by version). In each vault window you should see:
 
-Try in the Personal workspace:
+| Server | Tools | Notes |
+| --- | --- | --- |
+| `brain` | search, recall, classify, reflect, audit, bootstrap | Only this vault. Read-only by default |
+| `brain` with capture on | the above plus capture, link (and promote in Personal) | Only if you chose it |
+| `ia-skills` | find_skill, load_skill, read_skill_file, list_skills, list_packs, list_job_types | If you installed the skills |
+| `ia-data-skills` | the same tools, for the data engineering skills | If you installed the skills |
+
+Try this in the Personal window:
 
 ```text
-Use the Brain MCP recall tool to search for Brain. Cite the matching note paths.
-Do not modify anything.
+Use the brain search tool to look for "Home". Cite the note paths. Don't change anything.
 ```
 
-Terminal fallback on macOS:
+And this anywhere:
+
+```text
+Use ia-skills find_skill for "run a design bake-off on a landing page" and tell me which skill it picks.
+```
+
+To change capture later, rerun the installer with or without `--personal-capture`, or run:
 
 ```bash
-~/Brain/.venv/bin/python ~/Brain/brain.py search Personal Brain
+~/Brain/.brain-venv/bin/brain --home ~/Brain cursor Personal --replace-brain --allow-capture   # on
+~/Brain/.brain-venv/bin/brain --home ~/Brain cursor Personal --replace-brain                   # off
 ```
 
-Windows PowerShell:
+## 5. Daily use: the vaults
 
-```powershell
-& "$HOME\Brain\.venv\Scripts\python.exe" "$HOME\Brain\brain.py" search Personal Brain
-```
+Start each task by searching the vault. Ask the agent to follow the vault's AGENTS.md and cite note paths. Capture durable decisions with their sources.
 
-## 5. Daily operation
+| Command | Vault | Use |
+| --- | --- | --- |
+| `/think` | Personal | Develop an idea from related notes, assumptions kept apart from facts |
+| `/recall` | both | Search, then read only the relevant notes, with paths |
+| `/capture` | both | Propose a note; it's saved only when you ask (and capture is on) |
+| `/reflect` | both | Find duplicates and unclassified notes |
+| `/spec` | both | Draft a specification with acceptance criteria |
+| `/close` | both | Record outcomes, open items and links |
+| `/audit` | both | Review Brain audit events |
+| `/promote` | Personal | Prepare a portable note and stage it for review |
+| `/work` | Enterprise | Work from Enterprise notes and approved Azure DevOps read tools |
+| `/execute` | Enterprise | Draft a work-item proposal for your review |
 
-Start each task with recall. Ask the agent to consult AGENTS.md and relevant notes before acting. Capture durable decisions and source references in Markdown. Review changes in Cursor and Obsidian.
+If a command isn't offered, ask the agent to read the matching file in the vault's `.cursor/commands/` and follow it.
 
-| Command | Use |
-|---|---|
-| /think | Develop and challenge an idea |
-| /recall | Search and cite existing knowledge |
-| /capture | Save new knowledge with provenance |
-| /reflect | Identify gaps and duplicates |
-| /promote | Prepare a sanitized portable candidate |
-| /work | Work within enterprise context |
-| /spec | Write a specification and acceptance criteria |
-| /execute | Propose authorized execution |
-| /close | Record decisions, results and lessons |
-| /audit | Review provenance and classifications |
+## 6. Daily use: the skills
 
-If commands are unavailable, ask Agent to read the corresponding .cursor/commands file in the active vault and follow it. Never assume a command exists without checking.
+The skill rules tell every agent to call `find_skill` before real work, load the best match and say which one it used. You can also name a skill directly or use it as a slash prompt. Full list: [docs/skills.md](docs/skills.md).
 
-## 6. Personal-to-enterprise promotion
+| You say | What runs |
+| --- | --- |
+| "Rework this site" / "audit this codebase first" | `code-audit`, then the design stack. As a tracked job: `job-site-rework` |
+| "Run a bake-off on the home page" | `design-bakeoff`: five directions built by impeccable and design-taste-frontend, judged against the live page, blind A/B sheet, key in a separate file. You pick first, then open the key |
+| "Build this feature" | Matt Pocock's flow (grill-me, to-spec, to-tickets), then TDD, debugging and verification. With Orca: `orchestration` and `delegate` workers |
+| "This is getting too big" / "is it good enough to ship" | `one-action`, `ship-at-eighty` |
+| "The requirements changed" / "this approach isn't working" | `replan`, `change-course` |
+| "Write the recommendation" / "why is this stuck" | `make-the-call`, `read-the-room` |
+| "Clean up this copy" | `humanizer` |
+| Any data engineering task | the `ia-data-skills` server (dbt, SQL, modeling, pipelines, architecture docs) |
+| "Start a job" / "what's next on JOB-0002" | `run-job`: stages, evidence and gates. Agents stop at every human gate |
 
-Manually sanitize a note, check intellectual property rights and policy, then mark its frontmatter classification: portable. In an approved environment, stage it and review the resulting SHA-256 identifier.
+The Brain and the skills stay separate: a skill never reads your vault unless you ask the agent to use both.
 
-macOS:
+## 7. Personal to Enterprise: promote one note
+
+Sanitize the note by hand, check IP and policy, and set `classification: portable` in its frontmatter. Then, in a terminal on an approved device:
 
 ```bash
-~/Brain/.venv/bin/python ~/Brain/brain.py stage 01-Prompts/MyPrompt.md
-~/Brain/.venv/bin/python ~/Brain/brain.py publish HASH
+export PATH="$HOME/Brain/.brain-venv/bin:$PATH"
+brain stage 01-Prompts/MyPrompt.md          # prints the SHA-256 digest
+brain review DIGEST
+brain approve DIGEST
+brain publish-local DIGEST                  # copies into the local Enterprise vault
 ```
 
-Windows:
+Windows: use `$HOME\Brain\.brain-venv\Scripts\brain.exe`. Nothing goes to Azure DevOps here. Basic checks are not DLP. Never copy corporate information back to Personal.
 
-```powershell
-& "$HOME\Brain\.venv\Scripts\python.exe" "$HOME\Brain\brain.py" stage 01-Prompts/MyPrompt.md
-& "$HOME\Brain\.venv\Scripts\python.exe" "$HOME\Brain\brain.py" publish HASH
-```
+## 8. Azure DevOps (optional)
 
-Replace HASH with the returned identifier. Review the full staged content in an interactive terminal and personally type the requested approval. This copies the candidate into the local Enterprise vault; it does not push to ADO. Basic checks are not DLP or a security boundary. Do not copy corporate information back to Personal.
+Only after company approval, from the Enterprise environment. Follow [docs/azure-devops.md](docs/azure-devops.md). `brain ado pr DIGEST --organization ORG --project PROJECT --repository REPO` previews the destination without signing in. `--execute` asks for a second terminal approval and submits one file as a draft PR. Nothing is pushed automatically.
 
-## 7. Connect Azure DevOps (optional)
+## 9. Troubleshooting
 
-Only after company approval, from the Enterprise environment:
+- **First stop:** `~/Brain/INSTALL-REPORT.md`, then run the installer again. It only fixes what's off.
+- **Brain server missing in Cursor:** make sure you opened the vault folder itself, not `~/Brain`; check `.cursor/mcp.json` in the vault; restart Cursor.
+- **The `brain` server shows capture when you didn't want it:** it's still on the original installer's entry. Run the installer; it migrates it.
+- **Skills missing:** check Node.js is installed and the skills repo cloned to `~/Code/skills-mcp`. If the clone failed, you may need access to the skills repository. Rerun after fixing.
+- **Agent ignores the skills:** restart the agent session; check `~/.claude/CLAUDE.md` has the `ia-skills` section.
+- **Windows script blocked:** contact your administrator; don't bypass policies.
+- **Search fails:** the Python in `~/Brain/.brain-venv` needs SQLite FTS5. Rerun the installer; it rebuilds a broken environment and keeps the old one aside.
+- **Don't** upload vaults, audit logs, secrets or corporate records to this public repository.
 
-```bash
-python3 ~/Brain/brain.py ado YOUR_ORG --remote "https://dev.azure.com/YOUR_ORG/YOUR_PROJECT/_git/EnterpriseBrain"
-```
+## Status
 
-Windows equivalent:
-
-```powershell
-& "$HOME\Brain\.venv\Scripts\python.exe" "$HOME\Brain\brain.py" ado YOUR_ORG --remote "https://dev.azure.com/YOUR_ORG/YOUR_PROJECT/_git/EnterpriseBrain"
-```
-
-Replace placeholders. Authenticate using your organization's approved flow, restart Cursor and inspect available ADO tools. Use a reviewed branch and pull request for publishing. No automated corporate push is enabled by default.
-
-## 8. Troubleshooting
-
-- MCP fails: verify the Python interpreter path in the workspace .cursor/mcp.json, install the MCP dependency into the vault's virtual environment if authorized, and restart Cursor.
-- Commands missing: ensure you opened the repository for /install-grbrk or the appropriate vault for daily commands. Use the corresponding Markdown instructions directly.
-- Windows script blocked: contact your administrator; do not bypass policies.
-- Git update blocked: resolve local modifications yourself; never discard existing knowledge.
-- Obsidian starts without vaults: choose Open folder as vault for each folder.
-- Search fails: check that Python includes SQLite FTS5 and the selected vault exists.
-- Do not upload vaults, audit logs, secrets, corporate records or configuration containing sensitive details to this public GitHub repository.
-
-## Implementation status
-
-This guide targets the initial committed installer and cross-platform launcher. Windows execution, live ADO authentication, and Cursor MCP integration have not been independently validated end-to-end. Review the current repository before upgrading; back up customized tooling and vaults.
+The installer, the migration from the original installer and the skills install are tested on fresh and existing setups on Linux, and CI runs the install on macOS and Linux. The macOS launcher, Windows, live Azure DevOps authentication and Cursor's own MCP settings screen have not been tested end to end.

@@ -25,5 +25,7 @@ jobs:
       - run: uv run --locked --no-editable --extra mcp python3 -m unittest discover -s tests -v
       - run: uv run --locked --no-editable ruff check && uv run --locked --no-editable ruff format --check
       - run: uv build
-      - run: bash -n install-hybrid-brain.sh && bash -n scripts/bootstrap-macos.sh
+      - run: bash -n install-hybrid-brain.sh && bash -n scripts/bootstrap-macos.sh && bash -n Install-GRBRK.command
       - run: ./scripts/bootstrap-macos.sh --home "$RUNNER_TEMP/brain-smoke" --dry-run
+      - run: uv run --locked --no-editable python3 scripts/install.py --home "$RUNNER_TEMP/brain-dry" --dry-run --yes --no-skills
+      - run: uv run --locked --no-editable python3 scripts/install.py --home "$RUNNER_TEMP/brain-real" --yes --no-skills

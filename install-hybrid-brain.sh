@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="${BRAIN_HOME:-$HOME/Brain}"
+# The original installer. Replaced by scripts/install.py, which migrates installs made with
+# this script. Kept for reference; it only runs with GRBRK_LEGACY=1.
+if [[ "${GRBRK_LEGACY:-0}" != 1 ]]; then
+  echo "This is the original installer and is no longer used. Run: python3 scripts/install.py"
+  exit 1
+fi
 if [[ ${1:-} == --dry-run ]]; then printf 'Would initialize vaults and local tools under %s\n' "$ROOT"; exit 0; fi
 command -v python3 >/dev/null || { echo 'Install Python 3 first'; exit 1; }
 command -v git >/dev/null || { echo 'Install Git first'; exit 1; }
