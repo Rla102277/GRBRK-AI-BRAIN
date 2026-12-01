@@ -2,17 +2,57 @@
 
 Use Obsidian to edit local Markdown, Cursor to work with one vault at a time, and Azure DevOps to review individual portable notes for enterprise use. This repository contains the application and generic templates.
 
-## Get started on macOS
+## Install on macOS
 
-Requires Python 3.11 or newer with SQLite FTS5. Install Obsidian and Cursor separately. Use an organization-approved device and account for enterprise work.
+### 1. Check what you need
 
-    ./scripts/bootstrap-macos.sh --dry-run
-    ./scripts/bootstrap-macos.sh --scope Personal
-    "$HOME/Brain/.brain-venv/bin/brain" cursor Personal
+Open Terminal and check that Git and Python 3.11 or newer are available. Python needs SQLite FTS5. Install [Obsidian](https://obsidian.md/download) and [Cursor](https://cursor.com/download) to use the vault and its MCP connection.
 
-Open ~/Brain/Personal as its own Obsidian vault and Cursor workspace. Start at Home.md. Enable Obsidian's Templates core plugin to insert the bundled templates. On a device approved for both vaults, run the bootstrap without a scope and configure Cursor for Enterprise separately. Set BRAIN_HOME or pass --home to use a dedicated location outside this checkout.
+```bash
+git --version
+python3 --version
+```
 
-The bootstrap installs the CLI and MCP support and adds missing template files. It leaves existing files in place. The original install-hybrid-brain.sh is preserved for historical reference. See the migration notes before connecting a legacy vault.
+If macOS prompts you to install the command line developer tools, finish the installation and rerun the checks. If Python is missing or too old and you use [Homebrew](https://brew.sh/), run these commands in the same Terminal window:
+
+```bash
+brew install python@3.14
+export BRAIN_PYTHON="$(brew --prefix python@3.14)/bin/python3.14"
+"$BRAIN_PYTHON" --version
+```
+
+### 2. Download and install
+
+```bash
+mkdir -p "$HOME/Documents/projects/code" &&
+cd "$HOME/Documents/projects/code" &&
+git clone https://github.com/Rla102277/GRBRK-AI-BRAIN.git &&
+cd GRBRK-AI-BRAIN
+```
+
+If you already cloned the repository, open that checkout and run `git pull --ff-only` to get the latest version. If you used the original installer, read the [migration notes](docs/governance.md#migrate-from-the-original-installer) before connecting an existing vault.
+
+Preview the installation, then run it after confirming the destination. The example installs the CLI, MCP support, and the Personal vault under `~/Brain`. The bootstrap preserves existing vault files.
+
+```bash
+export BRAIN_HOME="$HOME/Brain"
+./scripts/bootstrap-macos.sh --home "$BRAIN_HOME" --scope Personal --dry-run
+./scripts/bootstrap-macos.sh --home "$BRAIN_HOME" --scope Personal
+export PATH="$BRAIN_HOME/.brain-venv/bin:$PATH"
+brain --help
+brain search Personal Knowledge
+```
+
+To install elsewhere, replace `$HOME/Brain` in the first line with a dedicated folder outside the source checkout. Use the vault paths under that folder in the following steps. In a new Terminal window, repeat the `BRAIN_HOME` and `PATH` exports to use the short `brain` command.
+
+### 3. Open the Personal vault
+
+1. In Obsidian, choose **Open folder as vault**, select `~/Brain/Personal`, and open `Home.md`. To use the bundled note templates, enable the **Templates** core plugin.
+2. In Terminal, run `brain cursor Personal`. In Cursor, open `~/Brain/Personal` as its own workspace, reload an existing window if needed, and check that the **brain** MCP server appears in settings.
+
+### 4. Set up Enterprise when needed
+
+Use an organization-approved device and account. Run the same bootstrap commands with `--scope Enterprise`, then run `brain cursor Enterprise` and open `~/Brain/Enterprise` in a separate Obsidian vault and Cursor workspace. To use local promotion on that device, initialize both vaults under the same Brain home. Follow the [Azure DevOps setup guide](docs/azure-devops.md) to connect Repos, Boards, and Wiki or submit a reviewed draft pull request.
 
 ## Use the brain
 
